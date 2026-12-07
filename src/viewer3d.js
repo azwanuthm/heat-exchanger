@@ -161,6 +161,7 @@ export class Hex3DViewer {
     this.selectedPartId = null;
 
     this.cutawayMeshes = [];
+    this.translucentTubes = [];
     this.explodableGroups = [];
     this.partMeshes = new Map();
     this.labelAnchors = [];  // { partId, num, short, obj, localPos, el }
@@ -217,6 +218,7 @@ export class Hex3DViewer {
     disposeGroup(this.rootGroup);
     disposeGroup(this.arrowGroup);
     this.cutawayMeshes = [];
+    this.translucentTubes = [];
     this.explodableGroups = [];
     this.partMeshes.clear();
     this.hotArrows = [];
@@ -291,7 +293,7 @@ export class Hex3DViewer {
     const matSteel = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.72, roughness: 0.30 });
     const matSteelDark = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.75, roughness: 0.35 });
     const matBolt = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.25 });
-    const matCopper = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.82, roughness: 0.24 });
+    const matCopper = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.72, roughness: 0.26, transparent: true, opacity: 0.42, depthWrite: false });
 
     // 1. Kerang Luar Berketebalan Dinding Sebenar (Separuh Belakang + Kubah + Bebibir + Kaki)
     const shellGrp = new THREE.Group();
@@ -433,7 +435,8 @@ export class Hex3DViewer {
         }
         pts.push(new THREE.Vector3(xStart, yOff, zOff));
         const curve = new THREE.CatmullRomCurve3(pts);
-        const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 44, 0.048, 12, false), matCopper);
+        const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 44, 0.052, 12, false), matCopper);
+        this.translucentTubes.push(mesh);
         tubeGrp.add(mesh);
       });
     });
@@ -453,10 +456,13 @@ export class Hex3DViewer {
     const matSteelDark = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.75, roughness: 0.32 });
     const matBolt = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.25 });
 
-    // 1. Paip Dalaman Tembaga + Bebibir Hujung
+    // 1. Paip Dalaman Tembaga Berketebalan Dinding (Separuh Belakang + Separuh Depan Cutaway!)
     const inGrp = new THREE.Group();
-    const inPipe = new THREE.Mesh(new THREE.CylinderGeometry(rIn, rIn, L + 1.3, 36).rotateZ(Math.PI / 2), matCopper);
-    inGrp.add(inPipe);
+    const inPipeBack = new THREE.Mesh(createThickArcCylinder(rIn - 0.05, rIn, L + 1.3, -Math.PI / 2, Math.PI / 2, 36), matCopper);
+    const inPipeFrontMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.65, roughness: 0.25, transparent: true, opacity: 0.25 });
+    const inPipeFront = new THREE.Mesh(createThickArcCylinder(rIn - 0.05, rIn, L + 1.3, Math.PI / 2, Math.PI * 1.5, 36), inPipeFrontMat);
+    this.cutawayMeshes.push(inPipeFront);
+    inGrp.add(inPipeBack, inPipeFront);
     [-(L / 2 + 0.62), (L / 2 + 0.62)].forEach((fx) => {
       const fl = createBoltedFlange(rIn - 0.04, rIn + 0.16, 0.08, 8, matSteelDark, matBolt, 'x');
       fl.position.x = fx;
@@ -509,7 +515,7 @@ export class Hex3DViewer {
     this.registerPartMesh(nozGrp, 'nozzles');
     this.rootGroup.add(nozGrp);
     this.registerExplodable(nozGrp, new THREE.Vector3(0, -0.85, 0));
-    this.addLabelAnchor('nozzles', partsMeta.nozzles.num, partsMeta.nozzles.short, nozGrp, new THREE.Vector3(L * 0.38, -(rOut + 0.18), 0.32));
+    this.addLabelAnchor('nozzles', partsMeta.nozzles.num, partsMeta.nozzles.short, nozGrp, new THREE.Vector3(0.0, -(rOut + 0.28), 0.35));
 
     this.addNozzleTag((fm) => fm === 'counter' ? '↓ Sejuk Keluar (Tc,out)' : '↑ Sejuk Masuk (Tc,in)', 'bg-sky-50 text-sky-700 border-sky-300', nozGrp, new THREE.Vector3(-L * 0.38, -(rOut + 0.62), 0));
     this.addNozzleTag((fm) => fm === 'counter' ? '↑ Sejuk Masuk (Tc,in)' : '↓ Sejuk Keluar (Tc,out)', 'bg-sky-50 text-sky-700 border-sky-300', nozGrp, new THREE.Vector3(L * 0.38, -(rOut + 0.62), 0));
@@ -522,7 +528,7 @@ export class Hex3DViewer {
     const W = 4.2, H = 2.1, D = 0.86;
     const matDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.55, roughness: 0.38 });
     const matAlum = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.78, roughness: 0.28 });
-    const matCopper = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.80, roughness: 0.24 });
+    const matCopper = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.72, roughness: 0.26, transparent: true, opacity: 0.42, depthWrite: false });
     const matBolt = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.25 });
 
     // 1. Tangki Pengumpul Kiri & Kanan + Bingkai Atas/Bawah + Nozel Hos + Kaki
@@ -564,8 +570,9 @@ export class Hex3DViewer {
     for (let r = 0; r < 6; r++) {
       const ty = -H * 0.40 + (r / 5) * (H * 0.80);
       [-0.22, 0.22].forEach((tz) => {
-        const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, W, 20).rotateZ(Math.PI / 2), matCopper);
+        const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.076, 0.076, W, 20).rotateZ(Math.PI / 2), matCopper);
         tube.position.set(0, ty, tz);
+        this.translucentTubes.push(tube);
         tubeGrp.add(tube);
       });
     }
@@ -738,6 +745,18 @@ export class Hex3DViewer {
         // Keratan 180° — sembunyikan kulit depan supaya nampak ketebalan dinding belakang & dalaman penuh!
         m.visible = false;
       }
+    }
+    for (const t of this.translucentTubes) {
+      if (mode === 'solid') {
+        t.material.transparent = false;
+        t.material.opacity = 1.0;
+        t.material.depthWrite = true;
+      } else {
+        t.material.transparent = true;
+        t.material.opacity = 0.38;
+        t.material.depthWrite = false;
+      }
+      t.material.needsUpdate = true;
     }
   }
 
