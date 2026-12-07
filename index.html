@@ -8,7 +8,21 @@
   <style>
     html { scroll-behavior: smooth; }
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    input[type="range"] { accent-color: #2563eb; }
+    .callout-pill {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .callout-pill:hover {
+      transform: translate(-50%, -108%) scale(1.04);
+      z-index: 30;
+    }
+    .nozzle-tag {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased">
@@ -54,7 +68,6 @@
           </p>
         </div>
 
-        <!-- Butang Dedah Rahsia -->
         <div class="flex items-center gap-2">
           <button id="btnRevealPenguin" class="text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg shadow-xs transition">
             🔍 Dedahkan Rahsia Salur Darah Penguin
@@ -62,31 +75,26 @@
           <span id="penguinHint" class="text-[11px] text-slate-500">Cuba teka dalam minda dahulu sebelum klik!</span>
         </div>
 
-        <!-- Panel Dedahan (Tersembunyi secara lalai untuk interaksi kelas / self-study) -->
         <div id="penguinRevealBox" class="hidden rounded-xl bg-sky-50/70 border border-sky-200 p-3.5 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
           <div class="md:col-span-7 space-y-1.5 text-xs text-slate-700 leading-relaxed">
             <p class="font-bold text-sky-900">Jawapannya: Penukar Haba Aliran Berlawanan (Counter-Flow) Biologi!</p>
             <p>Salur <strong>arteri</strong> (darah panas 38°C turun ke kaki) diletakkan melekat rapat di sebelah salur <strong>vena</strong> (darah sejuk naik semula ke jantung).</p>
             <p>Sebelum darah panas sampai ke tapak kaki, habanya sudah dipindahkan ke darah sejuk yang sedang naik. Tapak kaki kekal sekitar <strong>2°C</strong> (cukup untuk tidak membeku, dan kehilangan haba ke ais jadi minimum), manakala badan kekal hangat!</p>
           </div>
-          <!-- Rajah SVG Ringkas Salur Darah Counter-Flow -->
           <div class="md:col-span-5 bg-white rounded-lg border border-sky-200 p-2">
             <svg viewBox="0 0 240 135" class="w-full h-auto">
               <text x="120" y="14" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">Salur Darah Kaki Penguin</text>
-              <!-- Arteri (Turun) -->
               <rect x="42" y="24" width="26" height="86" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
               <text x="55" y="38" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b91c1c">38°C</text>
               <text x="55" y="102" text-anchor="middle" font-size="8.5" font-weight="700" fill="#ea580c">4°C</text>
               <path d="M55 44 L55 88 M50 82 L55 88 L60 82" fill="none" stroke="#dc2626" stroke-width="2"/>
               <text x="55" y="124" text-anchor="middle" font-size="8" font-weight="700" fill="#991b1b">Arteri (Turun)</text>
 
-              <!-- Anak Panah Haba Merentas -->
               <path d="M74 42 L158 42 M152 38 L158 42 L152 46" fill="none" stroke="#d97706" stroke-width="1.8"/>
               <path d="M74 67 L158 67 M152 63 L158 67 L152 71" fill="none" stroke="#d97706" stroke-width="1.8"/>
               <path d="M74 92 L158 92 M152 88 L158 92 L152 96" fill="none" stroke="#d97706" stroke-width="1.8"/>
               <text x="116" y="61" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">Haba (Q̇)</text>
 
-              <!-- Vena (Naik) -->
               <rect x="166" y="24" width="26" height="86" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
               <text x="179" y="38" text-anchor="middle" font-size="8.5" font-weight="700" fill="#ea580c">34°C</text>
               <text x="179" y="102" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0369a1">2°C</text>
@@ -140,11 +148,11 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- BAHAGIAN 2: PENJELAJAH ANATOMI 3D INTERAKTIF (THREE.JS)               -->
+    <!-- BAHAGIAN 2: PENJELAJAH ANATOMI 3D INTERAKTIF (THREE.JS PBR)           -->
     <!-- ===================================================================== -->
     <section id="explorer3d" class="grid grid-cols-1 lg:grid-cols-12 gap-3">
 
-      <!-- PANEL KIRI: Kawalan Geometri, Keratan & Cerai Komponen -->
+      <!-- PANEL KIRI: Kawalan Geometri, Keratan Pantas & Togol Cerai -->
       <aside class="lg:col-span-3 bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm flex flex-col gap-3">
         <div>
           <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">1. Pilih Jenis Penukar Haba</h2>
@@ -164,7 +172,7 @@
           </div>
         </div>
 
-        <!-- Suis Arah Aliran (Hanya muncul bila Double-Pipe dipilih!) -->
+        <!-- Suis Arah Aliran (Hanya muncul bila Double-Pipe dipilih) -->
         <div id="flowDirControl" class="hidden p-2.5 rounded-lg bg-indigo-50/70 border border-indigo-200">
           <label class="block text-[11px] font-bold text-indigo-900 mb-1.5">Arah Aliran Anulus Sejuk</label>
           <div class="grid grid-cols-2 gap-1.5">
@@ -175,41 +183,44 @@
 
         <hr class="border-slate-100" />
 
-        <!-- Kawalan Bedah Siasat 3D -->
-        <div class="space-y-3">
+        <!-- Kawalan Bedah Siasat 3D (Ringkas & Intuitif) -->
+        <div class="space-y-2.5">
           <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">2. Kawalan Bedah Siasat 3D</h2>
 
+          <!-- 3 Butang Pantas Mod Kulit Luar -->
           <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="font-medium text-slate-700">Keratan / X-Ray Kulit Luar</span>
-              <span id="valCutaway" class="font-bold font-mono text-blue-700">80%</span>
-            </div>
-            <input type="range" id="sliderCutaway" min="0" max="100" value="80" step="1" class="w-full" />
-            <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
-              <span>Tertutup (Pepejal)</span><span>Terbuka Penuh</span>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Paparan Kulit / Kerang Luar</label>
+            <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-lg">
+              <button data-cut="solid" class="cut-btn py-1.5 text-[11px] font-semibold rounded-md transition">Pepejal</button>
+              <button data-cut="xray" class="cut-btn py-1.5 text-[11px] font-semibold rounded-md transition">X-Ray</button>
+              <button data-cut="cutaway" class="cut-btn py-1.5 text-[11px] font-bold rounded-md transition">Keratan 180°</button>
             </div>
           </div>
 
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="font-medium text-slate-700">Cerai Komponen (Exploded View)</span>
-              <span id="valExplode" class="font-bold font-mono text-indigo-700">0%</span>
+          <!-- Kotak Togol Cerai Komponen (Exploded View) -->
+          <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50/40 cursor-pointer transition">
+            <div>
+              <span class="block text-xs font-bold text-slate-800">Cerai Komponen (Exploded)</span>
+              <span class="block text-[10px] text-slate-500">Pisahkan bahagian secara animasi lembut</span>
             </div>
-            <input type="range" id="sliderExplode" min="0" max="100" value="0" step="1" class="w-full" />
-            <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
-              <span>Terpasang</span><span>Terpisah</span>
-            </div>
-          </div>
+            <input type="checkbox" id="toggleExplode" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+          </label>
 
-          <div class="flex items-center justify-between gap-2 pt-1">
-            <button id="btnPause3D" class="flex-1 text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1.5 rounded-lg hover:bg-amber-200 transition">
-              ⏸ Jeda Aliran
-            </button>
-            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer bg-slate-100 px-2.5 py-1.5 rounded-lg">
-              <input type="checkbox" id="toggleParticles" checked class="rounded text-blue-600" />
-              Zarah Aliran
+          <!-- Kotak Togol Label 3D & Anak Panah Aliran -->
+          <div class="grid grid-cols-2 gap-1.5">
+            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer bg-slate-100 px-2.5 py-2 rounded-lg">
+              <input type="checkbox" id="toggleLabels" checked class="rounded text-blue-600" />
+              Label 3D
+            </label>
+            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer bg-slate-100 px-2.5 py-2 rounded-lg">
+              <input type="checkbox" id="toggleFlowArrows" checked class="rounded text-blue-600" />
+              Panah Aliran
             </label>
           </div>
+
+          <button id="btnPause3D" class="w-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1.5 rounded-lg hover:bg-amber-200 transition">
+            ⏸ Jeda Animasi Aliran
+          </button>
         </div>
 
         <!-- Legenda Warna Terma -->
@@ -224,12 +235,12 @@
             <span><strong>Bendalir Sejuk:</strong> Biru → Kuning (memanas)</span>
           </div>
           <p class="text-[10.5px] text-slate-500 pt-1 border-t border-slate-200 leading-tight">
-            <strong>Prinsip Utama:</strong> Kedua-dua bendalir <em>tidak pernah bercampur</em> — haba hanya berpindah melalui dinding logam tiub.
+            <strong>Prinsip Utama:</strong> Kedua-dua bendalir <em>tidak pernah bercampur</em> — haba hanya berpindah merentasi dinding logam tiub.
           </p>
         </div>
       </aside>
 
-      <!-- PANEL TENGAH: Kanvas 3D Three.js -->
+      <!-- PANEL TENGAH: Kanvas 3D Three.js + Lapisan Label Terapung Boleh Klik -->
       <main class="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-3 shadow-sm flex flex-col">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <span id="viewportTitle" class="text-xs font-bold uppercase tracking-wider text-slate-600">
@@ -244,22 +255,23 @@
           </div>
         </div>
 
-        <div id="canvasHost" class="relative w-full flex-1 min-h-[430px] lg:min-h-[520px] rounded-lg border border-slate-200 overflow-hidden bg-[#F8FAFC] cursor-grab active:cursor-grabbing">
-          <div class="absolute bottom-2.5 left-3 z-10 pointer-events-none bg-white/90 backdrop-blur-xs border border-slate-200 rounded-lg px-2.5 py-1 text-[10.5px] text-slate-600 shadow-xs">
-            Heret untuk <strong>Putar 3D</strong> • Skrol untuk <strong>Zum</strong> • <strong>Klik komponen</strong> untuk fungsi
+        <div id="canvasHost" class="relative w-full flex-1 min-h-[440px] lg:min-h-[540px] rounded-lg border border-slate-200 overflow-hidden bg-[#F8FAFC] cursor-grab active:cursor-grabbing">
+          <!-- Lapisan Label Terapung 3D & Tag Nozel Dinamik -->
+          <div id="labelOverlay" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+          <div class="absolute bottom-2.5 left-3 z-20 pointer-events-none bg-white/92 backdrop-blur-xs border border-slate-200 rounded-lg px-2.5 py-1 text-[10.5px] text-slate-600 shadow-xs">
+            Heret untuk <strong>Putar 3D</strong> • Skrol untuk <strong>Zum</strong> • <strong>Klik label atau komponen</strong> untuk fungsi
           </div>
         </div>
       </main>
 
-      <!-- PANEL KANAN: Pemeriksa Komponen Interaktif (Hotspots) + Kad Ringkas -->
+      <!-- PANEL KANAN: Pemeriksa Komponen Interaktif -->
       <aside class="lg:col-span-3 flex flex-col gap-3">
-        <!-- Senarai Komponen Boleh Klik -->
         <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">3. Klik Komponen untuk Kenali Fungsi</h3>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">3. Senarai Komponen Utama</h3>
           <div id="partList" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <!-- Kad Penerangan Komponen Terpilih -->
         <div id="partDetailCard" class="bg-slate-900 text-slate-100 rounded-xl p-4 shadow-sm flex-1 flex flex-col justify-between gap-3">
           <div>
             <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-2.5">
@@ -275,7 +287,7 @@
           </div>
 
           <div class="pt-2 border-t border-slate-800 text-[11px] text-slate-400">
-            Tip: Cuba tarik gelangsar <strong class="text-white">Cerai Komponen</strong> ke 80% untuk melihat susunan dalaman tanpa halangan.
+            Tip: Klik label bernombor terus pada model 3D, atau aktifkan togol <strong class="text-white">Cerai Komponen</strong> untuk melihat susunan dalaman.
           </div>
         </div>
       </aside>
